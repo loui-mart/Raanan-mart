@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#147a43">
+  <title>RAANAN MART Online</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#183328;background:#f4f8f5}
+    *{box-sizing:border-box}body{margin:0}header{background:#147a43;color:#fff;padding:22px 16px}
+    header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.9}
+    main{max-width:900px;margin:22px auto;padding:0 14px}
+    .card{background:#fff;border:1px solid #e0e9e2;border-radius:14px;padding:17px;margin:12px 0;box-shadow:0 4px 16px #173b2510}
+    label{display:block;font-weight:650;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid #cbd9cf;border-radius:9px;font:inherit}
+    button{border:0;border-radius:9px;background:#147a43;color:white;padding:12px 16px;font-weight:700;font:inherit;cursor:pointer}
+    button.secondary{background:#e8f2eb;color:#145c35}button:disabled{opacity:.5}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.muted{color:#64756a;font-size:13px}
+    .status{padding:11px;border-radius:9px;background:#eef5ef;white-space:pre-wrap;overflow-wrap:anywhere}
+    .error{background:#fff0ee;color:#9b2d25}.success{background:#e9f7ed;color:#155c32}
+    .product{border-top:1px solid #e8eee9;padding:12px 0}.product strong{display:block}
+    .hidden{display:none}.tag{display:inline-block;background:#e9f4ec;color:#17663a;padding:4px 9px;border-radius:20px;font-size:12px}
+    footer{text-align:center;padding:28px;color:#718077;font-size:12px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🛒 RAANAN MART</h1>
+  <p>Belanja Mudah • Kami Antar</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Hubungkan RAANAN MART</h2>
+    <p class="muted">Isi konfigurasi Supabase pada bagian CONFIG di file index.html sebelum website digunakan.</p>
+    <div id="configStatus" class="status">Memeriksa konfigurasi...</div>
+  </section>
+
+  <section id="loginCard" class="card">
+    <h2>Masuk ke RAANAN MART</h2>
+    <label for="email">Email akun Supabase</label>
+    <input id="email" type="email" autocomplete="username" placeholder="Email akun Owner">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password akun">
+    <div class="actions">
+      <button id="loginBtn" type="button">Masuk</button>
+    </div>
+    <p class="muted">Gunakan akun Owner yang sudah dibuat melalui Supabase Authentication. Jangan kirim password atau API key kepada siapa pun.</p>
+    <div id="loginMessage" class="status hidden"></div>
+  </section>
+
+  <section id="dashboard" class="card hidden">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <div><h2 style="margin:0">Dashboard Awal</h2><p id="userInfo" class="muted"></p></div>
+      <button id="logoutBtn" class="secondary" type="button">Keluar</button>
+    </div>
+    <p><span id="roleTag" class="tag">Peran belum dibaca</span></p>
+    <h3>Koneksi database: Produk</h3>
+    <div id="productsStatus" class="status">Menunggu...</div>
+    <div id="productsList"></div>
+  </section>
+</main>
+<footer>RAANAN MART Online • Tahap integrasi awal • Gunakan data uji coba</footer>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  // ==========================================================
+  // CONFIG: GANTI DUA NILAI DI BAWAH INI DENGAN DATA SUPABASE
+  // Gunakan Project URL dan PUBLISHABLE KEY saja.
+  // JANGAN PERNAH memasukkan service_role / secret key di sini.
+  // ==========================================================
+  const SUPABASE_URL = "GANTI_DENGAN_PROJECT_URL";
+  const SUPABASE_PUBLISHABLE_KEY = "GANTI_DENGAN_PUBLISHABLE_KEY";
+
+  const $ = (id) => document.getElementById(id);
+  const configReady =
+    SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("GANTI_") &&
+    SUPABASE_PUBLISHABLE_KEY.length > 20 &&
+    !SUPABASE_PUBLISHABLE_KEY.includes("GANTI_");
+
+  let supabase = null;
+
+  function showMessage(target, message, kind = "") {
+    target.textContent = message;
+    target.className = "status" + (kind ? " " + kind : "");
+    target.classList.remove("hidden");
+  }
+
+  if (configReady) {
+    supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    showMessage($("configStatus"), "Konfigurasi terisi. Siap menguji koneksi Supabase.", "success");
+    $("loginBtn").disabled = false;
+  } else {
+    showMessage($("configStatus"), "Konfigurasi belum diisi. Buka index.html, cari SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY, lalu ganti teks GANTI_... dengan data dari Supabase.");
+    $("loginBtn").disabled = true;
+  }
+
+  async function loadProfile(user) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) throw new Error("Gagal membaca profil: " + error.message);
+    if (!data) throw new Error("Profil pengguna belum ditemukan. Periksa apakah baris profil untuk akun ini sudah dibuat.");
+    return data;
+  }
+
+  async function loadProducts() {
+    $("productsList").innerHTML = "";
+    showMessage($("productsStatus"), "Mengambil data dari tabel products...");
+    const { data, error } = await supabase.from("products").select("*").limit(50);
+
+    if (error) {
+      showMessage($("productsStatus"),
+        "Belum berhasil membaca tabel products.\n" + error.message +
+        "\nPeriksa nama tabel, koneksi, dan kebijakan RLS di Supabase.", "error");
+      return;
+    }
+
+    showMessage($("productsStatus"), `Koneksi database berhasil. ${data.length} baris produk terbaca.`, "success");
+
+    if (!data.length) {
+      $("productsList").innerHTML = '<p class="muted">Tabel products masih kosong. Tambahkan data uji melalui Supabase Table Editor setelah akses database diperiksa.</p>';
+      return;
+    }
+
+    for (const item of data) {
+      const row = document.createElement("div");
+      row.className = "product";
+      const name = item.name ?? item.nama_produk ?? item.title ?? "Produk tanpa nama";
+      const price = item.price ?? item.harga ?? item.selling_price;
+      const stock = item.stock ?? item.stok;
+      const detail = [
+        price !== undefined ? "Harga: Rp" + Number(price).toLocaleString("id-ID") : null,
+        stock !== undefined ? "Stok: " + stock : null
+      ].filter(Boolean).join(" • ");
+      const title = document.createElement("strong");
+      title.textContent = name;
+      const desc = document.createElement("span");
+      desc.className = "muted";
+      desc.textContent = detail || "Data produk terbaca";
+      row.append(title, desc);
+      $("productsList").appendChild(row);
+    }
+  }
+
+  async function showDashboard(user) {
+    $("loginCard").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("userInfo").textContent = user.email || user.id;
+    try {
+      const profile = await loadProfile(user);
+      const role = profile.role || "peran belum ditetapkan";
+      $("roleTag").textContent = "Peran: " + role;
+      $("userInfo").textContent = (profile.full_name || profile.name || user.email || user.id);
+    } catch (err) {
+      showMessage($("productsStatus"), err.message, "error");
+      $("roleTag").textContent = "Profil belum terbaca";
+      return;
+    }
+    await loadProducts();
+  }
+
+  $("loginBtn").addEventListener("click", async () => {
+    if (!supabase) return;
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || !password) {
+      showMessage($("loginMessage"), "Masukkan email dan password akun Supabase.", "error");
+      return;
+    }
+    $("loginBtn").disabled = true;
+    showMessage($("loginMessage"), "Memeriksa akun...");
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    $("loginBtn").disabled = false;
+    if (error) {
+      showMessage($("loginMessage"), "Login belum berhasil: " + error.message, "error");
+      return;
+    }
+    await showDashboard(data.user);
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    $("dashboard").classList.add("hidden");
+    $("loginCard").classList.remove("hidden");
+    $("password").value = "";
+    showMessage($("loginMessage"), "Anda sudah keluar dari akun.", "success");
+  });
+
+  if (supabase) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) await showDashboard(session.user);
+  }
+</script>
+</body>
+</html>
