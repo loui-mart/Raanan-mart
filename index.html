@@ -146,22 +146,26 @@
     }
   }
 
-  async function showDashboard(user) {
-    $("loginCard").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-    $("userInfo").textContent = user.email || user.id;
-    try {
-      const profile = await loadProfile(user);
-      const role = profile.role || "peran belum ditetapkan";
-      $("roleTag").textContent = "Peran: " + role;
-      $("userInfo").textContent = (profile.full_name || profile.name || user.email || user.id);
-    } catch (err) {
-      showMessage($("productsStatus"), err.message, "error");
-      $("roleTag").textContent = "Profil belum terbaca";
-      return;
-    }
+ async function showDashboard(user) {
+  $("loginCard").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("userInfo").textContent = user.email || user.id;
+
+  try {
+    const profile = await loadProfile(user);
+    const role = profile.role || "belum ditetapkan";
+
+    $("roleTag").textContent = "Peran: " + role;
+    $("userInfo").textContent =
+      profile.full_name || profile.name || user.email || user.id;
+
     await loadProducts();
+
+  } catch (err) {
+    showMessage($("productsStatus"), err.message, "error");
+    $("roleTag").textContent = "Profil belum terbaca";
   }
+} 
 
   $("loginBtn").addEventListener("click", async () => {
     if (!supabase) return;
