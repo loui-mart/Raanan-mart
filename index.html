@@ -1,203 +1,507 @@
+
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#147a43">
-  <title>RAANAN MART Online</title>
-  <style>
-    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#183328;background:#f4f8f5}
-    *{box-sizing:border-box}body{margin:0}header{background:#147a43;color:#fff;padding:22px 16px}
-    header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.9}
-    main{max-width:900px;margin:22px auto;padding:0 14px}
-    .card{background:#fff;border:1px solid #e0e9e2;border-radius:14px;padding:17px;margin:12px 0;box-shadow:0 4px 16px #173b2510}
-    label{display:block;font-weight:650;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid #cbd9cf;border-radius:9px;font:inherit}
-    button{border:0;border-radius:9px;background:#147a43;color:white;padding:12px 16px;font-weight:700;font:inherit;cursor:pointer}
-    button.secondary{background:#e8f2eb;color:#145c35}button:disabled{opacity:.5}
-    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.muted{color:#64756a;font-size:13px}
-    .status{padding:11px;border-radius:9px;background:#eef5ef;white-space:pre-wrap;overflow-wrap:anywhere}
-    .error{background:#fff0ee;color:#9b2d25}.success{background:#e9f7ed;color:#155c32}
-    .product{border-top:1px solid #e8eee9;padding:12px 0}.product strong{display:block}
-    .hidden{display:none}.tag{display:inline-block;background:#e9f4ec;color:#17663a;padding:4px 9px;border-radius:20px;font-size:12px}
-    footer{text-align:center;padding:28px;color:#718077;font-size:12px}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#147a43">
+<title>RAANAN MART Online</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f8f5;color:#183328}
+header{background:#147a43;color:white;padding:20px}
+header h1{margin:0}
+main{max-width:950px;margin:20px auto;padding:0 13px}
+.card{background:white;padding:18px;margin-bottom:15px;border-radius:13px;border:1px solid #e0e9e2}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd9cf;border-radius:8px;font-size:15px;background:white}
+textarea{min-height:75px}
+button{border:0;border-radius:8px;background:#147a43;color:white;padding:11px 15px;font-size:14px;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8f2eb;color:#145c35}
+button.danger{background:#b83232}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}
+.muted{font-size:13px;color:#64756a}
+.status{padding:11px;border-radius:8px;background:#eef5ef;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.error{background:#fff0ee;color:#9b2d25}
+.success{background:#e9f7ed;color:#155c32}
+.tag{display:inline-block;background:#e9f4ec;color:#17663a;padding:5px 10px;border-radius:20px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.product{border:1px solid #e0e9e2;border-radius:10px;padding:12px;overflow:hidden}
+.product img{width:100%;height:155px;object-fit:cover;border-radius:8px;background:#eee}
+.product h3{margin:10px 0 5px}
+.product p{font-size:14px;margin:6px 0}
+.product .actions button{flex:1}
+.preview{width:130px;height:110px;object-fit:cover;border-radius:8px;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;padding:25px;color:#718077;font-size:12px}
+@media(max-width:450px){.row{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
+
 <header>
-  <h1>🛒 RAANAN MART</h1>
-  <p>Belanja Mudah • Kami Antar</p>
+<h1>🛒 RAANAN MART</h1>
+<p>Belanja Mudah • Kami Antar</p>
 </header>
+
 <main>
-  <section class="card">
-    <h2>Hubungkan RAANAN MART</h2>
-    <p class="muted">Isi konfigurasi Supabase pada bagian CONFIG di file index.html sebelum website digunakan.</p>
-    <div id="configStatus" class="status">Memeriksa konfigurasi...</div>
-  </section>
+<section class="card">
+<h2>Status Sistem</h2>
+<div id="configStatus" class="status">Memeriksa konfigurasi...</div>
+</section>
 
-  <section id="loginCard" class="card">
-    <h2>Masuk ke RAANAN MART</h2>
-    <label for="email">Email akun Supabase</label>
-    <input id="email" type="email" autocomplete="username" placeholder="Email akun Owner">
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="Password akun">
-    <div class="actions">
-      <button id="loginBtn" type="button">Masuk</button>
-    </div>
-    <p class="muted">Gunakan akun Owner yang sudah dibuat melalui Supabase Authentication. Jangan kirim password atau API key kepada siapa pun.</p>
-    <div id="loginMessage" class="status hidden"></div>
-  </section>
+<section id="loginCard" class="card">
+<h2>Masuk ke RAANAN MART</h2>
+<label>Email</label>
+<input id="email" type="email" autocomplete="username" placeholder="Email akun Owner">
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button id="loginBtn">Masuk</button></div>
+<div id="loginMessage" class="status hidden"></div>
+<p class="muted">Gunakan akun Owner atau Admin yang sudah terdaftar.</p>
+</section>
 
-  <section id="dashboard" class="card hidden">
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
-      <div><h2 style="margin:0">Dashboard Awal</h2><p id="userInfo" class="muted"></p></div>
-      <button id="logoutBtn" class="secondary" type="button">Keluar</button>
-    </div>
-    <p><span id="roleTag" class="tag">Peran belum dibaca</span></p>
-    <h3>Koneksi database: Produk</h3>
-    <div id="productsStatus" class="status">Menunggu...</div>
-    <div id="productsList"></div>
-  </section>
+<section id="dashboard" class="hidden">
+<section class="card">
+<h2>Dashboard Pengelola</h2>
+<p id="userInfo" class="muted"></p>
+<span id="roleTag" class="tag"></span>
+<div class="actions"><button id="logoutBtn" class="secondary">Keluar</button></div>
+</section>
+
+<section class="card">
+<h2 id="formTitle">Tambah Produk</h2>
+<input id="productId" type="hidden">
+
+<label>Nama Produk *</label>
+<input id="productName" maxlength="150" placeholder="Contoh: Gula Aren">
+
+<label>Kategori</label>
+<input id="category" placeholder="Contoh: Sembako">
+
+<label>Deskripsi</label>
+<textarea id="description" placeholder="Deskripsi produk"></textarea>
+
+<div class="row">
+<div>
+<label>Harga Modal (Rp) *</label>
+<input id="costPrice" type="number" min="0" step="1">
+</div>
+<div>
+<label>Harga Jual (Rp) *</label>
+<input id="salePrice" type="number" min="0" step="1">
+</div>
+</div>
+
+<label>Stok *</label>
+<input id="stock" type="number" min="0" step="1">
+
+<label>Status Produk</label>
+<select id="active">
+<option value="true">Aktif</option>
+<option value="false">Tidak Aktif</option>
+</select>
+
+<label>Foto Produk dari Galeri HP</label>
+<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+<img id="imagePreview" class="preview hidden" alt="Foto produk">
+<p class="muted">JPG, PNG atau WebP. Maksimal 5 MB.</p>
+
+<div class="actions">
+<button id="saveBtn">Simpan Produk</button>
+<button id="cancelBtn" class="secondary">Kosongkan Form</button>
+</div>
+<div id="formMessage" class="status hidden"></div>
+</section>
+
+<section class="card">
+<h2>Daftar Produk</h2>
+<div id="productsStatus" class="status">Menunggu data...</div>
+<div id="productCount" class="muted"></div>
+<div id="productsList" class="grid"></div>
+<div class="actions">
+<button id="refreshBtn" class="secondary">Muat Ulang Produk</button>
+</div>
+</section>
+</section>
 </main>
-<footer>RAANAN MART Online • Tahap integrasi awal • Gunakan data uji coba</footer>
+
+<footer>RAANAN MART Online • Sistem Pengelolaan Produk</footer>
 
 <script type="module">
-  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import {createClient} from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-  // ==========================================================
-  // CONFIG: GANTI DUA NILAI DI BAWAH INI DENGAN DATA SUPABASE
-  // Gunakan Project URL dan PUBLISHABLE KEY saja.
-  // JANGAN PERNAH memasukkan service_role / secret key di sini.
-  // ==========================================================
-  const SUPABASE_URL = "https://xpajkovcdzzydppojlfs.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_h4-nssWtI4HP8EcyNjsdcg_9PXUyanB";
+/* KONFIGURASI SUPABASE */
+const SUPABASE_URL="https://xpajkovcdzzydppojlfs.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_h4-nssWtI4HP8EcyNjsdcg_9PXUyanB";
+const BUCKET="Product-images";
 
-  const $ = (id) => document.getElementById(id);
-  const configReady =
-    SUPABASE_URL.startsWith("https://") &&
-    !SUPABASE_URL.includes("GANTI_") &&
-    SUPABASE_PUBLISHABLE_KEY.length > 20 &&
-    !SUPABASE_PUBLISHABLE_KEY.includes("GANTI_");
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
 
-  let supabase = null;
+let currentUser=null;
+let currentProfile=null;
+let products=[];
 
-  function showMessage(target, message, kind = "") {
-    target.textContent = message;
-    target.className = "status" + (kind ? " " + kind : "");
-    target.classList.remove("hidden");
-  }
+function show(target,text,type=""){
+ target.textContent=text;
+ target.className="status"+(type?" "+type:"");
+}
 
-  if (configReady) {
-    supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    showMessage($("configStatus"), "Konfigurasi terisi. Siap menguji koneksi Supabase.", "success");
-    $("loginBtn").disabled = false;
-  } else {
-    showMessage($("configStatus"), "Konfigurasi belum diisi. Buka index.html, cari SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY, lalu ganti teks GANTI_... dengan data dari Supabase.");
-    $("loginBtn").disabled = true;
-  }
+function rupiah(value){
+ return "Rp"+Number(value||0).toLocaleString("id-ID");
+}
 
-  async function loadProfile(user) {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .maybeSingle();
+function isStaff(role){
+ return ["owner","admin"].includes(String(role||"").toLowerCase());
+}
 
-    if (error) throw new Error("Gagal membaca profil: " + error.message);
-    if (!data) throw new Error("Profil pengguna belum ditemukan. Periksa apakah baris profil untuk akun ini sudah dibuat.");
-    return data;
-  }
+show($("configStatus"),"Konfigurasi Supabase tersedia.","success");
 
-  async function loadProducts() {
-    $("productsList").innerHTML = "";
-    showMessage($("productsStatus"), "Mengambil data dari tabel products...");
-    const { data, error } = await supabase.from("products").select("*").limit(50);
+/* PROFIL DAN AKSES */
+async function loadProfile(user){
+ const {data,error}=await supabase.from("profiles")
+  .select("*").eq("id",user.id).maybeSingle();
 
-    if (error) {
-      showMessage($("productsStatus"),
-        "Belum berhasil membaca tabel products.\n" + error.message +
-        "\nPeriksa nama tabel, koneksi, dan kebijakan RLS di Supabase.", "error");
-      return;
-    }
+ if(error) throw new Error("Gagal membaca profil: "+error.message);
+ if(!data) throw new Error("Profil pengguna tidak ditemukan.");
+ if(data.active!==true) throw new Error("Akun belum aktif.");
+ if(!isStaff(data.role)) throw new Error("Dashboard hanya untuk Owner/Admin.");
+ return data;
+}
 
-    showMessage($("productsStatus"), `Koneksi database berhasil. ${data.length} baris produk terbaca.`, "success");
+async function enterDashboard(user){
+ try{
+  currentUser=user;
+  currentProfile=await loadProfile(user);
 
-    if (!data.length) {
-      $("productsList").innerHTML = '<p class="muted">Tabel products masih kosong. Tambahkan data uji melalui Supabase Table Editor setelah akses database diperiksa.</p>';
-      return;
-    }
-
-    for (const item of data) {
-      const row = document.createElement("div");
-      row.className = "product";
-      const name = item.name ?? item.nama_produk ?? item.title ?? "Produk tanpa nama";
-      const price = item.price ?? item.harga ?? item.selling_price;
-      const stock = item.stock ?? item.stok;
-      const detail = [
-        price !== undefined ? "Harga: Rp" + Number(price).toLocaleString("id-ID") : null,
-        stock !== undefined ? "Stok: " + stock : null
-      ].filter(Boolean).join(" • ");
-      const title = document.createElement("strong");
-      title.textContent = name;
-      const desc = document.createElement("span");
-      desc.className = "muted";
-      desc.textContent = detail || "Data produk terbaca";
-      row.append(title, desc);
-      $("productsList").appendChild(row);
-    }
-  }
-
- async function showDashboard(user) {
+  $("userInfo").textContent=currentProfile.full_name||user.email;
+  $("roleTag").textContent="Peran: "+currentProfile.role;
   $("loginCard").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-  $("userInfo").textContent = user.email || user.id;
 
-  try {
-    const profile = await loadProfile(user);
-    const role = profile.role || "belum ditetapkan";
+  await loadProducts();
+ }catch(error){
+  currentUser=null;
+  currentProfile=null;
+  $("dashboard").classList.add("hidden");
+  $("loginCard").classList.remove("hidden");
+  show($("loginMessage"),error.message,"error");
+ }
+}
 
-    $("roleTag").textContent = "Peran: " + role;
-    $("userInfo").textContent =
-      profile.full_name || profile.name || user.email || user.id;
+/* MEMBACA PRODUK */
+async function loadProducts(){
+ $("productsList").replaceChildren();
+ show($("productsStatus"),"Mengambil data produk...");
 
-    await loadProducts();
+ const {data,error}=await supabase.from("products")
+  .select("*").order("created_at",{ascending:false});
 
-  } catch (err) {
-    showMessage($("productsStatus"), err.message, "error");
-    $("roleTag").textContent = "Profil belum terbaca";
+ if(error){
+  show($("productsStatus"),"Gagal membaca produk: "+error.message,"error");
+  return;
+ }
+
+ products=data||[];
+ show($("productsStatus"),
+  "Koneksi berhasil. "+products.length+" produk terbaca.","success");
+ $("productCount").textContent="Jumlah produk: "+products.length;
+
+ if(!products.length){
+  $("productsList").textContent="Belum ada produk. Tambahkan produk pertama.";
+  return;
+ }
+
+ for(const item of products){
+  const card=document.createElement("article");
+  card.className="product";
+
+  if(item.image_url){
+   const img=document.createElement("img");
+   img.src=item.image_url;
+   img.alt=item.name||"Foto produk";
+   img.loading="lazy";
+   card.appendChild(img);
   }
-} 
 
-  $("loginBtn").addEventListener("click", async () => {
-    if (!supabase) return;
-    const email = $("email").value.trim();
-    const password = $("password").value;
-    if (!email || !password) {
-      showMessage($("loginMessage"), "Masukkan email dan password akun Supabase.", "error");
-      return;
-    }
-    $("loginBtn").disabled = true;
-    showMessage($("loginMessage"), "Memeriksa akun...");
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    $("loginBtn").disabled = false;
-    if (error) {
-      showMessage($("loginMessage"), "Login belum berhasil: " + error.message, "error");
-      return;
-    }
-    await showDashboard(data.user);
-  });
+  const title=document.createElement("h3");
+  title.textContent=item.name||"Produk tanpa nama";
 
-  $("logoutBtn").addEventListener("click", async () => {
-    await supabase.auth.signOut();
-    $("dashboard").classList.add("hidden");
-    $("loginCard").classList.remove("hidden");
-    $("password").value = "";
-    showMessage($("loginMessage"), "Anda sudah keluar dari akun.", "success");
-  });
+  const category=document.createElement("p");
+  category.textContent="Kategori: "+(item.category||"-");
 
-  if (supabase) {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) await showDashboard(session.user);
+  const description=document.createElement("p");
+  description.textContent=item.description||"";
+
+  const price=document.createElement("p");
+  price.textContent="Harga jual: "+rupiah(item.sale_price);
+
+  const cost=document.createElement("p");
+  cost.textContent="Harga modal: "+rupiah(item.cost_price);
+
+  const stock=document.createElement("p");
+  stock.textContent="Stok: "+item.stock;
+
+  const status=document.createElement("p");
+  status.textContent=item.active?"Status: Aktif":"Status: Tidak Aktif";
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="secondary";
+  edit.textContent="Edit";
+  edit.addEventListener("click",()=>editProduct(item.id));
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Hapus";
+  del.addEventListener("click",()=>deleteProduct(item.id));
+
+  actions.append(edit,del);
+  card.append(title,category,description,price,cost,stock,status,actions);
+  $("productsList").appendChild(card);
+ }
+}
+
+/* RESET FORM */
+function resetForm(){
+ $("productId").value="";
+ $("productName").value="";
+ $("category").value="";
+ $("description").value="";
+ $("costPrice").value="";
+ $("salePrice").value="";
+ $("stock").value="";
+ $("active").value="true";
+ $("productImage").value="";
+ $("imagePreview").removeAttribute("src");
+ $("imagePreview").classList.add("hidden");
+ $("formTitle").textContent="Tambah Produk";
+ $("saveBtn").textContent="Simpan Produk";
+ $("formMessage").classList.add("hidden");
+}
+
+$("cancelBtn").addEventListener("click",resetForm);
+
+/* PREVIEW FOTO */
+$("productImage").addEventListener("change",()=>{
+ const file=$("productImage").files[0];
+ if(!file){
+  $("imagePreview").classList.add("hidden");
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  show($("formMessage"),"Foto maksimal 5 MB.","error");
+  $("productImage").value="";
+  $("imagePreview").classList.add("hidden");
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  show($("formMessage"),"Format foto harus JPG, PNG, atau WebP.","error");
+  $("productImage").value="";
+  $("imagePreview").classList.add("hidden");
+  return;
+ }
+
+ $("imagePreview").src=URL.createObjectURL(file);
+ $("imagePreview").classList.remove("hidden");
+});
+
+/* UPLOAD FOTO */
+async function uploadImage(file){
+ const extension=file.name.split(".").pop().toLowerCase();
+ const ext=["jpg","jpeg","png","webp"].includes(extension)?extension:"jpg";
+ const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+
+ const {error}=await supabase.storage.from(BUCKET).upload(path,file,{
+  contentType:file.type,
+  upsert:false
+ });
+
+ if(error) throw new Error("Gagal unggah foto: "+error.message);
+
+ const {data}=supabase.storage.from(BUCKET).getPublicUrl(path);
+ return data.publicUrl;
+}
+
+/* TAMBAH DAN EDIT */
+$("saveBtn").addEventListener("click",async()=>{
+ if(!currentUser||!currentProfile||!isStaff(currentProfile.role)){
+  show($("formMessage"),"Akses tidak diizinkan.","error");
+  return;
+ }
+
+ const name=$("productName").value.trim();
+ const category=$("category").value.trim();
+ const description=$("description").value.trim();
+ const cost=Number($("costPrice").value);
+ const sale=Number($("salePrice").value);
+ const stock=Number($("stock").value);
+ const active=$("active").value==="true";
+ const id=$("productId").value;
+ const file=$("productImage").files[0];
+
+ if(!name||$("costPrice").value===""||$("salePrice").value===""||$("stock").value===""){
+  show($("formMessage"),"Nama, harga modal, harga jual, dan stok wajib diisi.","error");
+  return;
+ }
+
+ if(!Number.isFinite(cost)||!Number.isFinite(sale)||
+    !Number.isInteger(stock)||cost<0||sale<0||stock<0){
+  show($("formMessage"),"Harga dan stok harus berupa angka yang valid dan tidak negatif.","error");
+  return;
+ }
+
+ if(file&&(file.size>5*1024*1024||
+    !["image/jpeg","image/png","image/webp"].includes(file.type))){
+  show($("formMessage"),"Foto harus JPG, PNG, atau WebP maksimal 5 MB.","error");
+  return;
+ }
+
+ $("saveBtn").disabled=true;
+ show($("formMessage"),"Sedang menyimpan produk...");
+
+ try{
+  let imageUrl=null;
+  if(id){
+   const existing=products.find(p=>p.id===id);
+   imageUrl=existing?.image_url||null;
   }
+
+  if(file) imageUrl=await uploadImage(file);
+
+  const payload={
+   name,
+   category:category||null,
+   description:description||null,
+   cost_price:cost,
+   sale_price:sale,
+   stock,
+   active,
+   image_url:imageUrl,
+   updated_at:new Date().toISOString()
+  };
+
+  let result;
+
+  if(id){
+   result=await supabase.from("products")
+    .update(payload).eq("id",id).select();
+  }else{
+   payload.created_by=currentUser.id;
+   result=await supabase.from("products").insert(payload).select();
+  }
+
+  if(result.error) throw result.error;
+
+  show($("formMessage"),id?"Produk berhasil diperbarui.":"Produk berhasil ditambahkan.","success");
+  resetForm();
+  await loadProducts();
+
+ }catch(error){
+  show($("formMessage"),"Gagal menyimpan: "+error.message,"error");
+ }finally{
+  $("saveBtn").disabled=false;
+ }
+});
+
+/* EDIT PRODUK */
+function editProduct(id){
+ const item=products.find(p=>p.id===id);
+ if(!item)return;
+
+ $("productId").value=item.id;
+ $("productName").value=item.name||"";
+ $("category").value=item.category||"";
+ $("description").value=item.description||"";
+ $("costPrice").value=item.cost_price??0;
+ $("salePrice").value=item.sale_price??0;
+ $("stock").value=item.stock??0;
+ $("active").value=String(item.active);
+ $("productImage").value="";
+
+ if(item.image_url){
+  $("imagePreview").src=item.image_url;
+  $("imagePreview").classList.remove("hidden");
+ }else{
+  $("imagePreview").classList.add("hidden");
+ }
+
+ $("formTitle").textContent="Edit Produk";
+ $("saveBtn").textContent="Perbarui Produk";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* HAPUS PRODUK */
+async function deleteProduct(id){
+ if(!confirm("Yakin ingin menghapus produk ini?"))return;
+
+ try{
+  const {error}=await supabase.from("products").delete().eq("id",id);
+  if(error)throw error;
+  show($("productsStatus"),"Produk berhasil dihapus.","success");
+  await loadProducts();
+ }catch(error){
+  show($("productsStatus"),"Gagal menghapus: "+error.message,"error");
+ }
+}
+
+/* LOGIN */
+$("loginBtn").addEventListener("click",async()=>{
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||!password){
+  show($("loginMessage"),"Masukkan email dan password.","error");
+  return;
+ }
+
+ $("loginBtn").disabled=true;
+ show($("loginMessage"),"Memeriksa akun...");
+
+ try{
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  await enterDashboard(data.user);
+ }catch(error){
+  show($("loginMessage"),"Login gagal: "+error.message,"error");
+ }finally{
+  $("loginBtn").disabled=false;
+ }
+});
+
+/* LOGOUT */
+$("logoutBtn").addEventListener("click",async()=>{
+ await supabase.auth.signOut();
+ currentUser=null;
+ currentProfile=null;
+ $("dashboard").classList.add("hidden");
+ $("loginCard").classList.remove("hidden");
+ $("password").value="";
+ resetForm();
+ show($("loginMessage"),"Anda sudah keluar dari akun.","success");
+});
+
+/* REFRESH */
+$("refreshBtn").addEventListener("click",loadProducts);
+
+/* CEK SESI LOGIN */
+try{
+ const {data,error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(data.session?.user){
+  await enterDashboard(data.session.user);
+ }
+}catch(error){
+ show($("configStatus"),"Gagal memeriksa sesi: "+error.message,"error");
+}
 </script>
 </body>
 </html>
